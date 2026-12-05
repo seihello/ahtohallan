@@ -326,7 +326,6 @@
   --font-display: var(--font-cinzel), "Hiragino Mincho ProN", serif;
 
   --animate-aurora: aurora 24s ease-in-out infinite;
-  --animate-snow: snow 26s linear infinite;
   --animate-shimmer: shimmer 3.6s ease-in-out infinite;
   --animate-breathe: breathe 7s ease-in-out infinite;
   --animate-crystal: crystal 120s linear infinite;
@@ -511,15 +510,6 @@
   50% {
     transform: translate3d(4%, -3%, 0) scale(1.12);
     opacity: 0.85;
-  }
-}
-
-@keyframes snow {
-  from {
-    background-position: 0 -600px, 0 -600px, 0 -600px;
-  }
-  to {
-    background-position: 0 600px, 240px 600px, -180px 600px;
   }
 }
 

@@ -39,18 +39,6 @@ export default function SiteBackdrop() {
         }}
       />
 
-      <div
-        className="absolute inset-0 animate-snow opacity-70"
-        style={{
-          backgroundImage: [
-            "radial-gradient(1.6px 1.6px at 12% 18%, rgba(236, 242, 249, 0.9), transparent)",
-            "radial-gradient(1.2px 1.2px at 68% 42%, rgba(214, 244, 252, 0.8), transparent)",
-            "radial-gradient(2.2px 2.2px at 37% 76%, rgba(255, 255, 255, 0.55), transparent)",
-          ].join(","),
-          backgroundSize: "320px 420px, 240px 360px, 460px 540px",
-        }}
-      />
-
       <svg
         className="absolute bottom-28 left-1/2 h-[56vh] w-full min-w-[820px] -translate-x-1/2 opacity-90 sm:bottom-0 sm:h-[70vh] sm:min-w-[1180px]"
         viewBox="0 -300 1440 760"
