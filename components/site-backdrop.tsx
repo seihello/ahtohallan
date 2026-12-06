@@ -14,31 +14,6 @@ export default function SiteBackdrop() {
         }}
       />
 
-      <div
-        className="animate-aurora absolute -top-[12vh] left-[-18%] h-[58vh] w-[105vw] -rotate-6 mix-blend-screen blur-[45px]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(100deg, rgba(124, 245, 168, 0) 0px, rgba(124, 245, 168, 0.55) 70px, rgba(148, 214, 160, 0.32) 130px, rgba(124, 245, 168, 0) 210px)",
-          maskImage: "linear-gradient(180deg, transparent 0%, #000 32%, transparent 86%)",
-          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 32%, transparent 86%)",
-        }}
-      />
-      <div
-        className="animate-aurora absolute -top-[8vh] right-[-15%] h-[52vh] w-[75vw] rotate-3 mix-blend-screen blur-[55px] [animation-delay:-9s]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(80deg, rgba(150, 236, 255, 0) 0px, rgba(150, 236, 255, 0.4) 90px, rgba(160, 214, 176, 0.4) 150px, rgba(150, 236, 255, 0) 240px)",
-          maskImage: "linear-gradient(180deg, transparent 5%, #000 35%, transparent 92%)",
-          WebkitMaskImage: "linear-gradient(180deg, transparent 5%, #000 35%, transparent 92%)",
-        }}
-      />
-      <div
-        className="animate-aurora absolute -top-[6%] left-[8%] h-[42vh] w-[64vw] rounded-full mix-blend-screen blur-[130px] [animation-delay:-16s]"
-        style={{
-          background: "radial-gradient(closest-side, rgba(150, 126, 186, 0.5), transparent 74%)",
-        }}
-      />
-
       <svg
         className="absolute bottom-28 left-1/2 h-[56vh] w-full min-w-[820px] -translate-x-1/2 opacity-90 sm:bottom-0 sm:h-[70vh] sm:min-w-[1180px]"
         viewBox="0 -300 1440 760"

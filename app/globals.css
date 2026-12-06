@@ -325,7 +325,6 @@
 
   --font-display: var(--font-cinzel), "Hiragino Mincho ProN", serif;
 
-  --animate-aurora: aurora 24s ease-in-out infinite;
   --animate-shimmer: shimmer 3.6s ease-in-out infinite;
   --animate-breathe: breathe 7s ease-in-out infinite;
   --animate-crystal: crystal 120s linear infinite;
@@ -500,17 +499,6 @@
   background-image: linear-gradient(180deg, #FDEFC5 0%, #F7C22C 55%, #EEA501 100%);
   background-clip: text;
   color: transparent;
-}
-
-@keyframes aurora {
-  0%, 100% {
-    transform: translate3d(-4%, 0, 0) scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate3d(4%, -3%, 0) scale(1.12);
-    opacity: 0.85;
-  }
 }
 
 @keyframes shimmer {
