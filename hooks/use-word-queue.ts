@@ -2,12 +2,16 @@
 
 import { getRandomWords } from "@/lib/neon/get-random-words";
 import { recordRecall } from "@/lib/neon/record-recall";
-import { RecallStatus, RecallStatusFilter, TagFilter, Word } from "@/lib/types";
+import { RecallStatus, RecallStatusFilter, TagFilter, Word, WordCursor } from "@/lib/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const BATCH_SIZE = 40;
 const REFILL_THRESHOLD = 10;
 const DEFAULT_INTERVAL_MS = 1500;
+
+function createSeed() {
+  return Math.random().toString(36).slice(2, 10);
+}
 
 type Options = {
   tagFilters: TagFilter[];
@@ -36,6 +40,12 @@ export function useWordQueue({
   const [isDetailHidden, setIsDetailHidden] = useState(isBlurEnabled);
   const [isPlaying, setIsPlaying] = useState(false);
   const [intervalMs, setIntervalMs] = useState(DEFAULT_INTERVAL_MS);
+  const [refillRequest, setRefillRequest] = useState(0);
+  const seedRef = useRef(createSeed());
+  const cursorRef = useRef<WordCursor | null>(null);
+  const loadedIdsRef = useRef(new Set<string>());
+  const hasMoreRef = useRef(true);
+  const generationRef = useRef(0);
   const isFetchingRef = useRef(false);
   const isRecordingRef = useRef(false);
   const callbacksRef = useRef({ onWordChange, onRecallRecorded });
@@ -43,6 +53,70 @@ export function useWordQueue({
   useEffect(() => {
     callbacksRef.current = { onWordChange, onRecallRecorded };
   });
+
+  useEffect(() => {
+    generationRef.current += 1;
+    seedRef.current = createSeed();
+    cursorRef.current = null;
+    loadedIdsRef.current = new Set();
+    hasMoreRef.current = true;
+    isFetchingRef.current = false;
+
+    setIsFetching(false);
+    setCurrentIndex(-1);
+    setIsPlaying(false);
+    callbacksRef.current.onWordChange();
+    setWords([]);
+    setWordCount(-1);
+  }, [tagFilters, levels, recallStatuses]);
+
+  useEffect(() => {
+    setIsDetailHidden(isBlurEnabled);
+  }, [isBlurEnabled]);
+
+  useEffect(() => {
+    if (!isEnabled || isFetchingRef.current || !hasMoreRef.current) return;
+    if (words.length - 1 - currentIndex > REFILL_THRESHOLD) return;
+
+    const generation = generationRef.current;
+    isFetchingRef.current = true;
+    setIsFetching(true);
+
+    getRandomWords({
+      tagFilters,
+      levels,
+      recallStatuses,
+      seed: seedRef.current,
+      cursor: cursorRef.current,
+      limit: BATCH_SIZE,
+    }).then(({ words: nextWords, count, cursor, hasMore }) => {
+      if (generation !== generationRef.current) return;
+
+      isFetchingRef.current = false;
+      setIsFetching(false);
+      hasMoreRef.current = hasMore;
+      if (cursor) cursorRef.current = cursor;
+      if (count > 0) setWordCount(count);
+
+      const freshWords = nextWords.filter((word) => !loadedIdsRef.current.has(word.id));
+      freshWords.forEach((word) => loadedIdsRef.current.add(word.id));
+
+      if (freshWords.length === 0) {
+        if (hasMore) setRefillRequest((prev) => prev + 1);
+        return;
+      }
+
+      setWords((prev) => [...prev, ...freshWords]);
+    });
+  }, [isEnabled, words, currentIndex, refillRequest, tagFilters, levels, recallStatuses]);
+
+  useEffect(() => {
+    if (currentIndex >= 0 || words.length === 0) return;
+
+    setIsDetailHidden(isBlurEnabled);
+    callbacksRef.current.onWordChange();
+    setCurrentIndex(0);
+  }, [currentIndex, words.length, isBlurEnabled]);
 
   const showAnswer = () => {
     setIsDetailHidden(false);
@@ -81,56 +155,12 @@ export function useWordQueue({
   };
 
   useEffect(() => {
-    setIsDetailHidden(isBlurEnabled);
-  }, [isBlurEnabled]);
-
-  useEffect(() => {
-    if (!isEnabled || isFetchingRef.current) return;
-    if (words.length - 1 - currentIndex > REFILL_THRESHOLD) return;
-    if (wordCount >= 0 && words.length >= wordCount) return;
-
-    isFetchingRef.current = true;
-    setIsFetching(true);
-
-    getRandomWords({
-      tagFilters,
-      levels,
-      recallStatuses,
-      excludeIds: words.map((word) => word.id),
-      limit: BATCH_SIZE,
-    }).then(({ words: nextWords, count }) => {
-      isFetchingRef.current = false;
-      setIsFetching(false);
-
-      if (nextWords.length === 0) return;
-
-      setWords((prev) => [...prev, ...nextWords]);
-      setWordCount(count);
-
-      if (currentIndex < 0) {
-        setIsDetailHidden(isBlurEnabled);
-        callbacksRef.current.onWordChange();
-        setCurrentIndex(0);
-      }
-    });
-  }, [isEnabled, words, currentIndex, wordCount, isBlurEnabled, tagFilters, levels, recallStatuses]);
-
-  useEffect(() => {
     if (!isPlaying) return;
 
     const timer = window.setTimeout(goNext, intervalMs);
 
     return () => window.clearTimeout(timer);
   }, [isPlaying, intervalMs, goNext]);
-
-  useEffect(() => {
-    setCurrentIndex(-1);
-    setIsDetailHidden(false);
-    setIsPlaying(false);
-    callbacksRef.current.onWordChange();
-    setWords([]);
-    setWordCount(-1);
-  }, [tagFilters, levels, recallStatuses]);
 
   const isReady = words.length > 0 && currentIndex >= 0;
 
