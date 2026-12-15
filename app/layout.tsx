@@ -1,24 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import ServiceWorkerRegistrar from "@/components/service-worker-registrar";
 import { SiteNavSidebar } from "@/components/site-nav";
 import SiteBackdrop from "@/components/site-backdrop";
 import "./globals.css";
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "./fonts/geist-sans.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const cinzel = Cinzel({
+const cinzel = localFont({
+  src: "./fonts/cinzel.woff2",
   variable: "--font-cinzel",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: "400 900",
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {
