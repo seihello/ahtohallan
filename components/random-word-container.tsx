@@ -16,7 +16,13 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useRecallStatusCounts } from "@/hooks/use-recall-status-counts";
 import { useSwipe } from "@/hooks/use-swipe";
 import { useWordQueue } from "@/hooks/use-word-queue";
-import { recallStatusesState, selectedLevelsState, tagFiltersState } from "@/lib/jotai/random-word/state";
+import {
+  blurEnabledState,
+  headwordOnlyState,
+  recallStatusesState,
+  selectedLevelsState,
+  tagFiltersState,
+} from "@/lib/jotai/random-word/state";
 import { useAtom } from "jotai";
 import { useState } from "react";
 
@@ -29,6 +35,8 @@ export default function RandomWordContainer({ tagOptions }: Props) {
   const [tagFilters] = useAtom(tagFiltersState);
   const [selectedLevels] = useAtom(selectedLevelsState);
   const [recallStatuses] = useAtom(recallStatusesState);
+  const [isHeadwordOnly, setIsHeadwordOnly] = useAtom(headwordOnlyState);
+  const [isBlurEnabled, setIsBlurEnabled] = useAtom(blurEnabledState);
   const { isLoading: isLoadingLocalStorage } = useLocalStorage();
 
   const {
@@ -61,6 +69,7 @@ export default function RandomWordContainer({ tagOptions }: Props) {
     levels: selectedLevels,
     recallStatuses,
     isEnabled: !isLoadingLocalStorage,
+    isBlurEnabled,
     onWordChange: clearAiMessages,
     onRecallRecorded: refreshStatusCounts,
   });
@@ -88,9 +97,17 @@ export default function RandomWordContainer({ tagOptions }: Props) {
           canGoPrev={queue.canGoPrev}
           canGoNext={queue.canGoNext}
           isAutoPlayEnabled={isAutoPlayEnabled}
+          isHeadwordOnly={isHeadwordOnly}
+          isBlurEnabled={isBlurEnabled}
+          isPlaying={queue.isPlaying}
+          intervalMs={queue.intervalMs}
           onClickPrev={queue.goPrev}
           onClickNext={queue.goNext}
           onToggleAutoPlay={() => setIsAutoPlayEnabled((prev) => !prev)}
+          onToggleHeadwordOnly={() => setIsHeadwordOnly((prev) => !prev)}
+          onToggleBlur={() => setIsBlurEnabled((prev) => !prev)}
+          onTogglePlaying={queue.togglePlaying}
+          onChangeInterval={queue.setIntervalMs}
         />
       </div>
 
@@ -100,10 +117,11 @@ export default function RandomWordContainer({ tagOptions }: Props) {
             <RandomWord
               word={queue.currentWord}
               isDetailHidden={queue.isDetailHidden}
+              isHeadwordOnly={isHeadwordOnly}
               isAutoPlayEnabled={isAutoPlayEnabled}
               onReveal={queue.showAnswer}
             />
-            <RecallStatusLabel status={queue.currentWord.recallStatus} />
+            {!isHeadwordOnly && <RecallStatusLabel status={queue.currentWord.recallStatus} />}
           </>
         ) : (
           <WordPlaceholder isLoading={queue.isFetching || isLoadingLocalStorage} />

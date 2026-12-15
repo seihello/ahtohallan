@@ -3,14 +3,31 @@ import { Word } from "@/lib/types";
 import { IconSnowflake } from "@tabler/icons-react";
 import React from "react";
 
+const HEADWORD_ONLY_CLASS_NAME =
+  "px-10 text-center font-display text-4xl leading-tight font-bold break-words sm:text-5xl";
+
 type Props = {
   word: Word;
   isDetailHidden: boolean;
+  isHeadwordOnly: boolean;
   isAutoPlayEnabled: boolean;
   onReveal: () => void;
 };
 
-export default function RandomWord({ word, isDetailHidden, isAutoPlayEnabled, onReveal }: Props) {
+export default function RandomWord({ word, isDetailHidden, isHeadwordOnly, isAutoPlayEnabled, onReveal }: Props) {
+  if (isHeadwordOnly) {
+    return (
+      <article className="glass ice-edge flex min-h-72 w-full flex-col justify-center rounded-3xl p-5 whitespace-pre-line sm:p-8">
+        <SpeakableWord
+          wordId={word.id}
+          names={word.names}
+          isAutoPlayEnabled={isAutoPlayEnabled}
+          headingClassName={HEADWORD_ONLY_CLASS_NAME}
+        />
+      </article>
+    );
+  }
+
   return (
     <article className="glass ice-edge relative w-full overflow-hidden rounded-3xl p-5 whitespace-pre-line sm:p-8">
       <header className="relative space-y-2">
@@ -18,7 +35,7 @@ export default function RandomWord({ word, isDetailHidden, isAutoPlayEnabled, on
           <span className="h-px w-6 bg-gradient-to-r from-transparent to-ice-200/60" />
           <span className="text-[10px] tracking-[0.4em] text-ice-200/60 uppercase">Ahtohallan remembers</span>
         </div>
-        <SpeakableWord key={word.id} names={word.names} isAutoPlayEnabled={isAutoPlayEnabled} />
+        <SpeakableWord wordId={word.id} names={word.names} isAutoPlayEnabled={isAutoPlayEnabled} />
       </header>
 
       <div className="relative mt-3">

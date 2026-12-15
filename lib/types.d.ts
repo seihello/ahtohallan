@@ -53,6 +53,18 @@ export type TagFilter = {
   mode: TagFilterMode;
 };
 
+export type WordCursor = {
+  bucket: number;
+  hash: string;
+};
+
+export type WordBatch = {
+  words: Word[];
+  count: number;
+  cursor: WordCursor | null;
+  hasMore: boolean;
+};
+
 export type SearchOptions = {
   excludeIds?: string[];
   tagFilters?: TagFilter[];

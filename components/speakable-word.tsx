@@ -1,8 +1,10 @@
 "use client";
 
-import { cancelSpeech, speak } from "@/lib/speech/speak";
+import { cancelSpeech, speak, speakWhenIdle } from "@/lib/speech/speak";
 import { IconVolume } from "@tabler/icons-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const DEFAULT_HEADING_CLASS_NAME = "pr-12 font-display text-2xl leading-tight font-bold sm:text-3xl";
 
 function toSpeech(names: string) {
   return names
@@ -13,26 +15,38 @@ function toSpeech(names: string) {
 }
 
 type Props = {
+  wordId: string;
   names: string;
   isAutoPlayEnabled: boolean;
+  headingClassName?: string;
 };
 
-export default function SpeakableWord({ names, isAutoPlayEnabled }: Props) {
+export default function SpeakableWord({ wordId, names, isAutoPlayEnabled, headingClassName }: Props) {
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [shouldAutoPlay] = useState(isAutoPlayEnabled);
+  const spokenIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     return () => cancelSpeech();
   }, []);
 
   useEffect(() => {
-    if (!shouldAutoPlay) return;
+    if (!isAutoPlayEnabled) {
+      spokenIdRef.current = null;
+      return;
+    }
 
-    speak(toSpeech(names), {
+    if (spokenIdRef.current === wordId) return;
+
+    const isFirstWordAfterEnabled = spokenIdRef.current === null;
+    spokenIdRef.current = wordId;
+
+    if (isFirstWordAfterEnabled) return;
+
+    speakWhenIdle(toSpeech(names), {
       onStart: () => setIsSpeaking(true),
       onEnd: () => setIsSpeaking(false),
     });
-  }, [shouldAutoPlay, names]);
+  }, [isAutoPlayEnabled, wordId, names]);
 
   const onClick = () => {
     speak(toSpeech(names), {
@@ -42,7 +56,7 @@ export default function SpeakableWord({ names, isAutoPlayEnabled }: Props) {
   };
 
   return (
-    <>
+    <div className="relative">
       <button
         type="button"
         aria-label="Speak word"
@@ -57,12 +71,10 @@ export default function SpeakableWord({ names, isAutoPlayEnabled }: Props) {
       </button>
 
       <h2
-        className={`pr-12 font-display text-2xl leading-tight font-bold sm:text-3xl ${
-          isSpeaking ? "text-hearth" : "text-frozen"
-        }`}
+        className={`${headingClassName ?? DEFAULT_HEADING_CLASS_NAME} ${isSpeaking ? "text-hearth" : "text-frozen"}`}
       >
         {names}
       </h2>
-    </>
+    </div>
   );
 }
