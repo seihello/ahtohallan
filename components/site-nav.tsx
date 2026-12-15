@@ -1,7 +1,7 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { IconBolt, IconBook2, IconCards, IconMenu2, IconPencilQuestion, IconSnowflake } from "@tabler/icons-react";
+import { IconBook2, IconCards, IconMenu2, IconPencilQuestion, IconSnowflake } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -15,9 +15,8 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Words", caption: "単語をめくる", Icon: IconCards },
+  { href: "/", label: "Words", caption: "単語をめくる・高速でめくる", Icon: IconCards },
   { href: "/quiz", label: "Quiz", caption: "4択で確かめる", Icon: IconPencilQuestion },
-  { href: "/flash", label: "Flash", caption: "高速でめくる", Icon: IconBolt },
   { href: "/core", label: "Core", caption: "熟語のコアイメージ", Icon: IconBook2, isStaticDocument: true },
 ];
 
