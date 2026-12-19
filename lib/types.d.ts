@@ -53,6 +53,8 @@ export type TagFilter = {
   mode: TagFilterMode;
 };
 
+export type WordDisplayMode = "headword" | "blurred" | "plain";
+
 export type WordCursor = {
   bucket: number;
   hash: string;

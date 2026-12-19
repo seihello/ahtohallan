@@ -17,12 +17,12 @@ import { useRecallStatusCounts } from "@/hooks/use-recall-status-counts";
 import { useSwipe } from "@/hooks/use-swipe";
 import { useWordQueue } from "@/hooks/use-word-queue";
 import {
-  blurEnabledState,
-  headwordOnlyState,
   recallStatusesState,
   selectedLevelsState,
   tagFiltersState,
+  wordDisplayModeState,
 } from "@/lib/jotai/random-word/state";
+import { nextWordDisplayMode } from "@/lib/word-display-mode";
 import { useAtom } from "jotai";
 import { useState } from "react";
 
@@ -35,9 +35,11 @@ export default function RandomWordContainer({ tagOptions }: Props) {
   const [tagFilters] = useAtom(tagFiltersState);
   const [selectedLevels] = useAtom(selectedLevelsState);
   const [recallStatuses] = useAtom(recallStatusesState);
-  const [isHeadwordOnly, setIsHeadwordOnly] = useAtom(headwordOnlyState);
-  const [isBlurEnabled, setIsBlurEnabled] = useAtom(blurEnabledState);
+  const [displayMode, setDisplayMode] = useAtom(wordDisplayModeState);
   const { isLoading: isLoadingLocalStorage } = useLocalStorage();
+
+  const isHeadwordOnly = displayMode === "headword";
+  const isBlurEnabled = displayMode === "blurred";
 
   const {
     messages: explanations,
@@ -97,15 +99,13 @@ export default function RandomWordContainer({ tagOptions }: Props) {
           canGoPrev={queue.canGoPrev}
           canGoNext={queue.canGoNext}
           isAutoPlayEnabled={isAutoPlayEnabled}
-          isHeadwordOnly={isHeadwordOnly}
-          isBlurEnabled={isBlurEnabled}
+          displayMode={displayMode}
           isPlaying={queue.isPlaying}
           intervalMs={queue.intervalMs}
           onClickPrev={queue.goPrev}
           onClickNext={queue.goNext}
           onToggleAutoPlay={() => setIsAutoPlayEnabled((prev) => !prev)}
-          onToggleHeadwordOnly={() => setIsHeadwordOnly((prev) => !prev)}
-          onToggleBlur={() => setIsBlurEnabled((prev) => !prev)}
+          onCycleDisplayMode={() => setDisplayMode((prev) => nextWordDisplayMode(prev))}
           onTogglePlaying={queue.togglePlaying}
           onChangeInterval={queue.setIntervalMs}
         />

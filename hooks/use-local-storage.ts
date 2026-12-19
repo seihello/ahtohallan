@@ -1,11 +1,10 @@
 "use client";
 
 import {
-  blurEnabledState,
-  headwordOnlyState,
   recallStatusesState,
   selectedLevelsState,
   tagFiltersState,
+  wordDisplayModeState,
 } from "@/lib/jotai/random-word/state";
 import { getDisplaySettings } from "@/lib/local-storage/get-display-settings";
 import { getSelectedLevels } from "@/lib/local-storage/get-selected-levels";
@@ -23,20 +22,17 @@ export function useLocalStorage() {
   const [tagFilters, setTagFilters] = useAtom(tagFiltersState);
   const [selectedLevels, setSelectedLevels] = useAtom(selectedLevelsState);
   const [recallStatuses, setRecallStatuses] = useAtom(recallStatusesState);
-  const [isHeadwordOnly, setIsHeadwordOnly] = useAtom(headwordOnlyState);
-  const [isBlurEnabled, setIsBlurEnabled] = useAtom(blurEnabledState);
+  const [displayMode, setDisplayMode] = useAtom(wordDisplayModeState);
 
   useEffect(() => {
     setTagFilters(getTagFilters());
     setSelectedLevels(getSelectedLevels());
     setRecallStatuses(getRecallStatuses());
 
-    const displaySettings = getDisplaySettings();
-    setIsHeadwordOnly(displaySettings.isHeadwordOnly);
-    setIsBlurEnabled(displaySettings.isBlurEnabled);
+    setDisplayMode(getDisplaySettings().displayMode);
 
     setIsLoading(false);
-  }, [setTagFilters, setSelectedLevels, setRecallStatuses, setIsHeadwordOnly, setIsBlurEnabled]);
+  }, [setTagFilters, setSelectedLevels, setRecallStatuses, setDisplayMode]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -55,8 +51,8 @@ export function useLocalStorage() {
 
   useEffect(() => {
     if (isLoading) return;
-    setDisplaySettingsToLocalStorage({ isHeadwordOnly, isBlurEnabled });
-  }, [isLoading, isHeadwordOnly, isBlurEnabled]);
+    setDisplaySettingsToLocalStorage({ displayMode });
+  }, [isLoading, displayMode]);
 
   return {
     isLoading,

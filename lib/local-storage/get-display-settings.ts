@@ -1,19 +1,18 @@
+import { WordDisplayMode } from "@/lib/types";
+import { isWordDisplayMode } from "@/lib/word-display-mode";
+
 export type DisplaySettings = {
-  isHeadwordOnly: boolean;
-  isBlurEnabled: boolean;
+  displayMode: WordDisplayMode;
 };
 
 const DEFAULT_SETTINGS: DisplaySettings = {
-  isHeadwordOnly: false,
-  isBlurEnabled: true,
+  displayMode: "blurred",
 };
 
 export function getDisplaySettings(): DisplaySettings {
-  const headwordOnly = localStorage.getItem("isHeadwordOnly");
-  const blurEnabled = localStorage.getItem("isBlurEnabled");
+  const displayMode = localStorage.getItem("displayMode");
 
   return {
-    isHeadwordOnly: headwordOnly === null ? DEFAULT_SETTINGS.isHeadwordOnly : headwordOnly === "true",
-    isBlurEnabled: blurEnabled === null ? DEFAULT_SETTINGS.isBlurEnabled : blurEnabled === "true",
+    displayMode: isWordDisplayMode(displayMode) ? displayMode : DEFAULT_SETTINGS.displayMode,
   };
 }

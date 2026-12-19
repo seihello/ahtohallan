@@ -1,9 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { WordDisplayMode } from "@/lib/types";
 import {
   IconBlur,
-  IconBlurOff,
   IconListDetails,
   IconPlayerPause,
   IconPlayerPlay,
@@ -15,19 +15,41 @@ import React from "react";
 
 const INTERVAL_OPTIONS = [500, 1000, 1500, 2000, 3000, 5000];
 
+const TOGGLE_HIGHLIGHT_CLASS_NAME =
+  "border-gold-400/60 bg-gold-500/20 text-gold-200 hover:border-gold-300/70 hover:bg-gold-500/30 hover:text-gold-100";
+
+const DISPLAY_MODE_CLASS_NAMES: Record<WordDisplayMode, string> = {
+  headword:
+    "border-aurora-300/55 bg-aurora-500/30 text-aurora-200 hover:border-aurora-200/70 hover:bg-aurora-500/40 hover:text-aurora-100",
+  blurred:
+    "border-ice-300/55 bg-ice-500/22 text-ice-200 hover:border-ice-200/70 hover:bg-ice-500/32 hover:text-ice-100",
+  plain:
+    "border-glacier-300/55 bg-glacier-500/30 text-glacier-100 hover:border-glacier-200/70 hover:bg-glacier-500/40 hover:text-glacier-50",
+};
+
+const DISPLAY_MODE_LABELS: Record<WordDisplayMode, string> = {
+  headword: "Headword only",
+  blurred: "Details blurred",
+  plain: "Details shown",
+};
+
+const DISPLAY_MODE_ICONS: Record<WordDisplayMode, React.ReactNode> = {
+  headword: <IconTextSize size={18} stroke={1.6} />,
+  blurred: <IconBlur size={18} stroke={1.6} />,
+  plain: <IconListDetails size={18} stroke={1.6} />,
+};
+
 type Props = {
   canGoPrev: boolean;
   canGoNext: boolean;
   isAutoPlayEnabled: boolean;
-  isHeadwordOnly: boolean;
-  isBlurEnabled: boolean;
+  displayMode: WordDisplayMode;
   isPlaying: boolean;
   intervalMs: number;
   onClickPrev: () => void;
   onClickNext: () => void;
   onToggleAutoPlay: () => void;
-  onToggleHeadwordOnly: () => void;
-  onToggleBlur: () => void;
+  onCycleDisplayMode: () => void;
   onTogglePlaying: () => void;
   onChangeInterval: (next: number) => void;
 };
@@ -50,11 +72,23 @@ function ToggleButton({
       aria-label={label}
       aria-pressed={isOn}
       onClick={onToggle}
-      className={`w-10 shrink-0 sm:w-10 ${
-        isOn ? "border-gold-400/60 bg-gold-500/20 text-gold-200 hover:border-gold-300/70 hover:text-gold-100" : ""
-      }`}
+      className={`w-10 shrink-0 sm:w-10 ${isOn ? TOGGLE_HIGHLIGHT_CLASS_NAME : ""}`}
     >
       {children}
+    </Button>
+  );
+}
+
+function DisplayModeButton({ displayMode, onCycle }: { displayMode: WordDisplayMode; onCycle: () => void }) {
+  return (
+    <Button
+      variant="outline"
+      size="icon"
+      aria-label={DISPLAY_MODE_LABELS[displayMode]}
+      onClick={onCycle}
+      className={`w-10 shrink-0 sm:w-10 ${DISPLAY_MODE_CLASS_NAMES[displayMode]}`}
+    >
+      {DISPLAY_MODE_ICONS[displayMode]}
     </Button>
   );
 }
@@ -63,15 +97,13 @@ export default function WordNavigation({
   canGoPrev,
   canGoNext,
   isAutoPlayEnabled,
-  isHeadwordOnly,
-  isBlurEnabled,
+  displayMode,
   isPlaying,
   intervalMs,
   onClickPrev,
   onClickNext,
   onToggleAutoPlay,
-  onToggleHeadwordOnly,
-  onToggleBlur,
+  onCycleDisplayMode,
   onTogglePlaying,
   onChangeInterval,
 }: Props) {
@@ -81,12 +113,7 @@ export default function WordNavigation({
         <ToggleButton label="Auto play" isOn={isAutoPlayEnabled} onToggle={onToggleAutoPlay}>
           {isAutoPlayEnabled ? <IconVolume size={18} stroke={1.6} /> : <IconVolumeOff size={18} stroke={1.6} />}
         </ToggleButton>
-        <ToggleButton label="Headword only" isOn={isHeadwordOnly} onToggle={onToggleHeadwordOnly}>
-          {isHeadwordOnly ? <IconTextSize size={18} stroke={1.6} /> : <IconListDetails size={18} stroke={1.6} />}
-        </ToggleButton>
-        <ToggleButton label="Blur meanings" isOn={isBlurEnabled} onToggle={onToggleBlur}>
-          {isBlurEnabled ? <IconBlur size={18} stroke={1.6} /> : <IconBlurOff size={18} stroke={1.6} />}
-        </ToggleButton>
+        <DisplayModeButton displayMode={displayMode} onCycle={onCycleDisplayMode} />
 
         <div className="flex grow justify-end gap-x-2">
           <Button
