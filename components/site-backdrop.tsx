@@ -5,9 +5,9 @@ export default function SiteBackdrop() {
         className="absolute inset-0"
         style={{
           backgroundImage: [
-            "linear-gradient(180deg, transparent 38%, rgba(10, 16, 12, 0.9) 100%)",
+            "linear-gradient(180deg, transparent 38%, rgba(3, 4, 12, 0.92) 100%)",
             "radial-gradient(125% 85% at 50% 0%, #3A2A50 0%, #241A34 42%, transparent 66%)",
-            "radial-gradient(70% 45% at 12% 92%, rgba(84, 107, 86, 0.45) 0%, transparent 70%)",
+            "radial-gradient(70% 45% at 12% 92%, rgba(16, 32, 56, 0.45) 0%, transparent 70%)",
             "radial-gradient(45% 34% at 52% 88%, rgba(160, 112, 52, 0.35) 0%, transparent 72%)",
             "radial-gradient(60% 50% at 88% 6%, rgba(113, 92, 142, 0.55) 0%, transparent 74%)",
           ].join(","),
@@ -25,9 +25,14 @@ export default function SiteBackdrop() {
             <stop offset="0%" stopColor="#2E4133" stopOpacity="0.55" />
             <stop offset="100%" stopColor="#0C130E" stopOpacity="0.98" />
           </linearGradient>
-          <linearGradient id="ridge-near" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1F3024" />
-            <stop offset="100%" stopColor="#0C130E" />
+          <linearGradient id="sea-far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#162E52" />
+            <stop offset="30%" stopColor="#0B1932" />
+            <stop offset="100%" stopColor="#03040C" />
+          </linearGradient>
+          <linearGradient id="sea-near" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#07101F" />
+            <stop offset="100%" stopColor="#010106" />
           </linearGradient>
           <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#6B5340" />
@@ -61,10 +66,6 @@ export default function SiteBackdrop() {
             <stop offset="0%" stopColor="#7BD9F1" stopOpacity="0.38" />
             <stop offset="100%" stopColor="#7BD9F1" stopOpacity="0" />
           </radialGradient>
-          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8A6238" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#0E1712" stopOpacity="0" />
-          </linearGradient>
         </defs>
 
         <g transform="translate(0 372) scale(1 0.78) translate(0 -372)">
@@ -91,6 +92,16 @@ export default function SiteBackdrop() {
         />
         <path d="M296 186 L262 222 L288 230 L310 214 L336 228 L392 268 Z" fill="#E8F0EC" fillOpacity="0.2" />
         <path d="M1020 216 L990 250 L1016 256 L1038 242 L1064 254 L1112 286 Z" fill="#E8F0EC" fillOpacity="0.14" />
+
+        <path d="M540 304 H1440 V460 H540 Z" fill="url(#sea-far)" />
+        <path d="M540 304 H1440" stroke="#AEE9F8" strokeOpacity="0.3" strokeWidth="2" />
+        <g stroke="#D6F4FC" strokeOpacity="0.14" strokeLinecap="round" strokeWidth="2">
+          <path d="M978 320 h128" />
+          <path d="M1186 330 h94" />
+          <path d="M1008 342 h152" />
+          <path d="M1262 352 h110" />
+          <path d="M1092 364 h132" />
+        </g>
 
         <g>
           <path d="M0 320 h150 v12 H0 Z" fill="url(#wall-shade)" />
@@ -172,12 +183,19 @@ export default function SiteBackdrop() {
           <path d="M836 236 L866 146 L874 164 L850 236 Z" />
         </g>
 
-        <rect x="640" y="376" width="160" height="84" fill="url(#water)" />
-
         <path
-          d="M0 384 L160 352 L300 388 L430 360 L570 390 L720 376 L880 392 L1030 362 L1180 392 L1320 366 L1440 390 L1440 460 L0 460 Z"
-          fill="url(#ridge-near)"
+          d="M0 368 q90 -10 180 -2 q110 8 220 2 q120 -12 240 -4 q130 10 260 4 q120 -10 240 -2 q150 12 300 2 L1440 460 L0 460 Z"
+          fill="url(#sea-near)"
         />
+        <g stroke="#D6F4FC" strokeOpacity="0.16" strokeLinecap="round" strokeWidth="2.5">
+          <path d="M118 392 h140" />
+          <path d="M356 412 h112" />
+          <path d="M248 452 h104" />
+          <path d="M520 436 h158" />
+          <path d="M822 398 h130" />
+          <path d="M1046 424 h150" />
+          <path d="M1238 448 h118" />
+        </g>
       </svg>
 
       <div
