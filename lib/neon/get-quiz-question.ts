@@ -8,6 +8,8 @@ const JAPANESE = /[ぁ-んァ-ヶ一-龥]/;
 
 const BLANK = "(          )";
 
+const CANDIDATE_COUNT = 30;
+
 type Row = {
   id: string;
   word: string;
@@ -15,6 +17,10 @@ type Row = {
   sentences: string;
   level: number;
   distractors: QuizChoice[] | null;
+};
+
+type AiRow = Omit<Row, "sentences" | "distractors"> & {
+  candidates: QuizChoice[] | null;
 };
 
 function toEnglishSentence(sentences: string) {
@@ -124,28 +130,22 @@ export async function getAiQuizQuestion(excludeIds: string[] = []): Promise<Quiz
       answer.meanings,
       answer.level,
       (
-        SELECT jsonb_agg(distractor)
+        SELECT jsonb_agg(candidate)
         FROM (
           SELECT pool.word, pool.meanings FROM pool
           WHERE pool.id <> answer.id AND pool.word <> answer.word
           ORDER BY (pool.level = answer.level) DESC, random()
-          LIMIT 3
-        ) AS distractor
-      ) AS distractors
+          LIMIT ${CANDIDATE_COUNT}
+        ) AS candidate
+      ) AS candidates
     FROM answer
-  `) as Omit<Row, "sentences">[];
+  `) as AiRow[];
 
   if (rows.length === 0) return null;
 
-  const { id, word, meanings, level, distractors } = rows[0];
-  const choices = distractors ?? [];
+  const { id, word, meanings, level, candidates } = rows[0];
 
-  const generated = await generateQuizSentence(
-    word,
-    meanings,
-    choices.map((choice) => choice.word),
-    BLANK
-  );
+  const generated = await generateQuizSentence(word, meanings, candidates ?? [], BLANK);
 
   if (!generated) return null;
 
@@ -153,8 +153,8 @@ export async function getAiQuizQuestion(excludeIds: string[] = []): Promise<Quiz
     id,
     sentence: generated.sentence,
     blank: BLANK,
-    answer: word,
-    choices: shuffle([{ word, meanings }, ...choices]),
+    answer: generated.answer,
+    choices: shuffle([{ word: generated.answer, meanings }, ...generated.distractors]),
     level,
     translation: generated.translation,
   };
