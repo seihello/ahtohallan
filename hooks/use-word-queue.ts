@@ -37,7 +37,8 @@ export function useWordQueue({
   const [wordCount, setWordCount] = useState(-1);
   const [isFetching, setIsFetching] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [isDetailHidden, setIsDetailHidden] = useState(isBlurEnabled);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const [wasBlurEnabled, setWasBlurEnabled] = useState(isBlurEnabled);
   const [isPlaying, setIsPlaying] = useState(false);
   const [intervalMs, setIntervalMs] = useState(DEFAULT_INTERVAL_MS);
   const [refillRequest, setRefillRequest] = useState(0);
@@ -69,10 +70,6 @@ export function useWordQueue({
     setWords([]);
     setWordCount(-1);
   }, [tagFilters, levels, recallStatuses]);
-
-  useEffect(() => {
-    setIsDetailHidden(isBlurEnabled);
-  }, [isBlurEnabled]);
 
   useEffect(() => {
     if (!isEnabled || isFetchingRef.current || !hasMoreRef.current) return;
@@ -113,27 +110,27 @@ export function useWordQueue({
   useEffect(() => {
     if (currentIndex >= 0 || words.length === 0) return;
 
-    setIsDetailHidden(isBlurEnabled);
+    setIsRevealed(false);
     callbacksRef.current.onWordChange();
     setCurrentIndex(0);
-  }, [currentIndex, words.length, isBlurEnabled]);
+  }, [currentIndex, words.length]);
 
   const showAnswer = () => {
-    setIsDetailHidden(false);
+    setIsRevealed(true);
   };
 
   const goNext = useCallback(() => {
     if (currentIndex + 1 >= words.length) return;
 
-    setIsDetailHidden(isBlurEnabled);
+    setIsRevealed(false);
     callbacksRef.current.onWordChange();
     setCurrentIndex((prev) => prev + 1);
-  }, [currentIndex, words.length, isBlurEnabled]);
+  }, [currentIndex, words.length]);
 
   const goPrev = () => {
     if (currentIndex <= 0) return;
 
-    setIsDetailHidden(isBlurEnabled);
+    setIsRevealed(false);
     callbacksRef.current.onWordChange();
     setCurrentIndex((prev) => prev - 1);
   };
@@ -162,6 +159,12 @@ export function useWordQueue({
     return () => window.clearTimeout(timer);
   }, [isPlaying, intervalMs, goNext]);
 
+  if (wasBlurEnabled !== isBlurEnabled) {
+    setWasBlurEnabled(isBlurEnabled);
+    setIsRevealed(false);
+  }
+
+  const isDetailHidden = isBlurEnabled && !isRevealed;
   const isReady = words.length > 0 && currentIndex >= 0;
 
   return {
