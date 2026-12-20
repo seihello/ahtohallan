@@ -8,6 +8,7 @@ const MARKER = "___";
 const MAX_ATTEMPTS = 2;
 const DISTRACTOR_COUNT = 3;
 const WORD_FORM = /^[A-Za-z'-]+$/;
+const UNFILLED_BLANK = /_{2,}|＿|（\s*）|\(\s*\)/;
 const FORM_ARROW = /\s*(?:->|=>|→|=)\s*/;
 
 type QuizSentence = {
@@ -41,6 +42,7 @@ ${candidates.map((candidate) => `- "${candidate.word}" … ${toHeadline(candidat
 - ${DISTRACTOR_COUNT}つの誤答を空所に入れた場合は、意味が成立しないようにしてください。
 - "${word}" およびその派生形・活用形を、空所以外の場所に出してはいけません。
 - 英検1級の水準で、新聞記事や評論に出るような硬めの文体にしてください。長さは15〜30語程度。
+- 和訳では空所に入る語も日本語に訳し込んでください。${MARKER} や空欄、伏せ字、かっこ書きの注釈を和訳に残してはいけません。
 
 出力形式:
 ANSWER: 空所に入れる "${word}" の語形
@@ -125,13 +127,33 @@ function parse(text: string, word: string, candidates: QuizChoice[]): QuizSenten
   };
 }
 
+function isTranslationFilled(translation: string) {
+  return translation !== "" && !UNFILLED_BLANK.test(translation);
+}
+
+function toQuizSentence(
+  parsed: QuizSentence,
+  word: string,
+  candidates: QuizChoice[],
+  blank: string
+): QuizSentence {
+  const hasDistractors = parsed.distractors.length === DISTRACTOR_COUNT;
+
+  return {
+    sentence: parsed.sentence.replace(MARKER, blank),
+    translation: isTranslationFilled(parsed.translation) ? parsed.translation : "",
+    answer: hasDistractors ? parsed.answer : word,
+    distractors: hasDistractors ? parsed.distractors : candidates.slice(0, DISTRACTOR_COUNT),
+  };
+}
+
 export async function generateQuizSentence(
   word: string,
   meanings: string,
   candidates: QuizChoice[],
   blank: string
 ): Promise<QuizSentence | null> {
-  let withoutDistractors: QuizSentence | null = null;
+  let imperfect: QuizSentence | null = null;
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const { text } = await generateText({
@@ -143,19 +165,14 @@ export async function generateQuizSentence(
     const parsed = parse(text, word, candidates);
     if (!parsed) continue;
 
-    if (parsed.distractors.length === DISTRACTOR_COUNT) {
-      return { ...parsed, sentence: parsed.sentence.replace(MARKER, blank) };
+    if (parsed.distractors.length === DISTRACTOR_COUNT && isTranslationFilled(parsed.translation)) {
+      return toQuizSentence(parsed, word, candidates, blank);
     }
 
-    withoutDistractors ??= parsed;
+    imperfect ??= parsed;
   }
 
-  if (!withoutDistractors) return null;
+  if (!imperfect) return null;
 
-  return {
-    ...withoutDistractors,
-    sentence: withoutDistractors.sentence.replace(MARKER, blank),
-    answer: word,
-    distractors: candidates.slice(0, DISTRACTOR_COUNT),
-  };
+  return toQuizSentence(imperfect, word, candidates, blank);
 }
